@@ -5,30 +5,52 @@
       "parameters": {
         "path": "omniflow-ticket-triage",
         "httpMethod": "POST",
-        "responseMode": "lastNode"
+        "responseMode": "responseNode"
       },
       "id": "Webhook_1",
       "name": "Incoming Ticket Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [260, 300],
-      "webhookId": "omniflow-ticket-triage"
+      "webhookId": "ddbe3dbc-e510-4d12-8b0c-a166c2bba342"
     },
     {
       "parameters": {
-        "keepOnlySet": false,
-        "values": {
-          "string": [
+        "assignments": {
+          "assignments": [
             {
-              "name": "workflow_status",
-              "value": "received"
+              "id": "4fb03986-ec1c-4bc0-8724-5968885c3359",
+              "name": "source_record_id",
+              "value": "={{ $json.body.source_record_id }}",
+              "type": "string"
             },
             {
+              "id": "2087f7b4-53a5-4121-9687-761442a83f6b",
+              "name": "category",
+              "value": "={{ $json.body.category }}",
+              "type": "string"
+            },
+            {
+              "id": "6f1c2a10-3b7e-4d0a-9c55-1e2f3a4b5c6d",
+              "name": "priority",
+              "value": "={{ $json.body.priority }}",
+              "type": "string"
+            },
+            {
+              "id": "7a2d3b21-4c8f-4e1b-8d66-2f3a4b5c6d7e",
+              "name": "workflow_status",
+              "value": "received",
+              "type": "string"
+            },
+            {
+              "id": "8b3e4c32-5d90-4f2c-9e77-3a4b5c6d7e8f",
               "name": "handler_team",
-              "value": "support-ops"
+              "value": "support-ops",
+              "type": "string"
             }
           ]
-        }
+        },
+        "options": {}
       },
       "id": "Set_1",
       "name": "Annotate Ticket",
@@ -39,7 +61,8 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={\n  \"status\": \"accepted\",\n  \"workflow\": \"OmniFlow Ticket Triage Demo\",\n  \"source_record_id\": $json.source_record_id,\n  \"category\": $json.category,\n  \"priority\": $json.priority,\n  \"handler_team\": $json.handler_team\n}"
+        "responseBody": "={{ { \"status\": \"accepted\", \"workflow\": \"OmniFlow Ticket Triage Demo\", \"source_record_id\": $json.source_record_id, \"category\": $json.category, \"priority\": $json.priority, \"workflow_status\": $json.workflow_status, \"handler_team\": $json.handler_team } }}",
+        "options": {}
       },
       "id": "Respond_1",
       "name": "Respond to OmniFlow",
