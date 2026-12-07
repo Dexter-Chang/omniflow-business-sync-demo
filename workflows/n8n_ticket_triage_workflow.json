@@ -3,15 +3,19 @@
   "nodes": [
     {
       "parameters": {
-        "path": "omniflow-ticket-triage",
         "httpMethod": "POST",
-        "responseMode": "responseNode"
+        "path": "omniflow-ticket-triage",
+        "responseMode": "responseNode",
+        "options": {}
       },
       "id": "Webhook_1",
       "name": "Incoming Ticket Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [260, 300],
+      "position": [
+        256,
+        304
+      ],
       "webhookId": "ddbe3dbc-e510-4d12-8b0c-a166c2bba342"
     },
     {
@@ -41,12 +45,6 @@
               "name": "workflow_status",
               "value": "received",
               "type": "string"
-            },
-            {
-              "id": "8b3e4c32-5d90-4f2c-9e77-3a4b5c6d7e8f",
-              "name": "handler_team",
-              "value": "support-ops",
-              "type": "string"
             }
           ]
         },
@@ -56,19 +54,270 @@
       "name": "Annotate Ticket",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [520, 300]
+      "position": [
+        528,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "8621609d-aea3-4b3c-90aa-bfd9511921c8",
+                    "leftValue": "={{ $json.priority }}",
+                    "rightValue": "high",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "ed36e55d-65bc-4a80-9095-3a4260dca275",
+                    "leftValue": "={{ $json.priority }}",
+                    "rightValue": "urgent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "urgent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "52b12ee4-da05-430c-87a2-77f83ca96d15",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "billing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "billing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "0d8377d2-0736-423e-8151-904ec09e06da",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "technical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "technical"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "standard"
+        }
+      },
+      "id": "b24f9302-7b56-4a6c-8a98-407394da9571",
+      "name": "Route by Priority and Category",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        784,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "40215650-6b63-4f69-a2eb-fb8bf4fe377a",
+              "name": "route",
+              "value": "urgent",
+              "type": "string"
+            },
+            {
+              "id": "bd87e794-a36d-4aae-8a07-ec12d9c9d188",
+              "name": "handler_team",
+              "value": "support-tier2",
+              "type": "string"
+            },
+            {
+              "id": "8dffb9ee-fcb2-420f-a535-02e2646d92e2",
+              "name": "sla_hours",
+              "value": 4,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a6c0fea4-71f3-4799-8855-d669eccf4f08",
+      "name": "Urgent: Tier 2 Support",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f37a5545-e2e1-49b6-be70-b5e18c826896",
+              "name": "route",
+              "value": "billing",
+              "type": "string"
+            },
+            {
+              "id": "97ca46e1-8d52-4d7f-b115-446881f80cfd",
+              "name": "handler_team",
+              "value": "finance-ops",
+              "type": "string"
+            },
+            {
+              "id": "f7e2b3e8-c5c3-470b-8f6e-f27c93f5ff21",
+              "name": "sla_hours",
+              "value": 24,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "2d910862-5fbc-46bd-8ab5-999550471c98",
+      "name": "Billing: Finance Ops",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "15e89de0-5e53-40a5-bb29-c934ff7cbdcb",
+              "name": "route",
+              "value": "standard",
+              "type": "string"
+            },
+            {
+              "id": "c7654a39-5176-4aac-85bd-e6a74606fa70",
+              "name": "handler_team",
+              "value": "support-ops",
+              "type": "string"
+            },
+            {
+              "id": "34c219ec-d3ff-4c11-b6bd-d67804e62ca7",
+              "name": "sla_hours",
+              "value": 48,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "be268ebc-f33e-4b76-bd38-373886780b3a",
+      "name": "Standard: Support Ops",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        480
+      ]
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { \"status\": \"accepted\", \"workflow\": \"OmniFlow Ticket Triage Demo\", \"source_record_id\": $json.source_record_id, \"category\": $json.category, \"priority\": $json.priority, \"workflow_status\": $json.workflow_status, \"handler_team\": $json.handler_team } }}",
+        "responseBody": "={{ { \"status\": \"accepted\", \"workflow\": \"OmniFlow Ticket Triage Demo\", \"source_record_id\": $json.source_record_id, \"category\": $json.category, \"priority\": $json.priority, \"workflow_status\": $json.workflow_status, \"route\": $json.route, \"handler_team\": $json.handler_team, \"sla_hours\": $json.sla_hours } }}",
         "options": {}
       },
       "id": "Respond_1",
       "name": "Respond to OmniFlow",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [800, 300]
+      "position": [
+        1296,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b86c2c34-5eae-4d33-a511-70115381be11",
+              "name": "route",
+              "value": "technical",
+              "type": "string"
+            },
+            {
+              "id": "0eba28ba-e260-4efd-9baa-63df25a6d9a0",
+              "name": "handler_team",
+              "value": "tech-ops",
+              "type": "string"
+            },
+            {
+              "id": "eaee2fbf-aa84-41e5-872b-d6914a35fdf6",
+              "name": "sla_hours",
+              "value": 12,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1056,
+        624
+      ],
+      "id": "0c77f3a8-3695-4e3a-b3b4-2fdf6488b10e",
+      "name": "Technical: Tech Ops"
     }
   ],
   "connections": {
@@ -87,6 +336,82 @@
       "main": [
         [
           {
+            "node": "Route by Priority and Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Priority and Category": {
+      "main": [
+        [
+          {
+            "node": "Urgent: Tier 2 Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Billing: Finance Ops",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technical: Tech Ops",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Standard: Support Ops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urgent: Tier 2 Support": {
+      "main": [
+        [
+          {
+            "node": "Respond to OmniFlow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Billing: Finance Ops": {
+      "main": [
+        [
+          {
+            "node": "Respond to OmniFlow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Standard: Support Ops": {
+      "main": [
+        [
+          {
+            "node": "Respond to OmniFlow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Technical: Tech Ops": {
+      "main": [
+        [
+          {
             "node": "Respond to OmniFlow",
             "type": "main",
             "index": 0
@@ -96,6 +421,9 @@
     }
   },
   "active": false,
-  "settings": {},
-  "versionId": "omniflow-demo-v1"
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "omniflow-demo-v2"
 }
